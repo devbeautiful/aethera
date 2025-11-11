@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aethera - XQZ</title>
+    <!-- Подключаем Tailwind CSS для базовых утилит и адаптивности -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Настройки шрифта по умолчанию (Inter) */
+        
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        /* Сброс и базовые стили */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        /* Главный контейнер для прокрутки (эффект презентации) */
+        
+        .slides-container {
+            height: 100vh;
+            /* Высота равна высоте области просмотра */
+            /* ОТКЛЮЧАЕМ НАТИВНУЮ ПРОКРУТКУ И SCROLL-SNAP */
+            overflow: hidden;
+            /* Блокируем стандартный скролл */
+            background-color: #000;
+        }
+        /* Слайд (секция) */
+        
+        .slide {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            /* УДАЛЕНО: scroll-snap-align: start; */
+            overflow: hidden;
+            color: white;
+            padding-top: 6rem;
+            /* Отступ от шапки */
+        }
+        /* * --- НАСТРОЙКА ФОНОВЫХ ИЗОБРАЖЕНИЙ ---
+         * Чтобы поменять фон, измените путь в url() ниже на имя вашего файла.
+         */
+        
+        .figure-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: 1;
+            /* Плавное затемнение для читаемости */
+            filter: brightness(0.7);
+            /* Увеличили длительность перехода для фона до 1.5 секунды */
+            transition: filter 1.5s ease;
+        }
+        
+        .slide-1 .figure-container {
+            background-image: url('/image\ 4.png');
+            /* ПУТЬ К ФОНУ СЛАЙДА 1 */
+        }
+        
+        .slide-2 .figure-container {
+            background-image: url('/image\ 4.png');
+            /* ПУТЬ К ФОНУ СЛАЙДА 2 */
+        }
+        /* ------------------------------------- */
+        /* Содержимое слайда */
+        
+        .content {
+            position: relative;
+            z-index: 10;
+            text-align: left;
+            padding: 0 5%;
+            width: 90%;
+            max-width: 1200px;
+        }
+        /* Стиль для PNG моделей персонажей */
+        
+        .character-model {
+            position: absolute;
+            z-index: 5;
+            /* Ниже текста (10), выше фона (1) */
+            height: 90%;
+            /* Адаптивная высота */
+            max-height: 90vh;
+            object-fit: contain;
+            pointer-events: none;
+            /* Не мешает кликам */
+            /* Начальное состояние для анимации модели */
+            opacity: 0;
+            transform: translateX(100px);
+            /* Сдвиг вправо */
+            /* Увеличили длительность анимации до 1.5 секунды */
+            transition: opacity 1.5s ease 0.5s, transform 1.5s ease 0.5s;
+        }
+        
+        .model-right {
+            right: 5%;
+            bottom: 0;
+        }
+        /* Анимация модели при видимости слайда (добавляется JS) */
+        
+        .slide-visible .character-model {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        /* Стили для Слайда 1 (FUTURE) */
+        
+        .slide-1 .content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-right: auto;
+            margin-left: 10%;
+        }
+        
+        .slide-1 .content h2 {
+            color: #d6d6d6;
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            margin-bottom: -7%;
+        }
+        
+        .slide-1 .content h1 {
+            font-size: clamp(3rem, 10vw, 9rem);
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            margin: 0.1em 0;
+        }
+        
+        .slide-1 .content p {
+            color: rgb(119, 119, 119);
+            font-size: clamp(0.7rem, 0.9vw, 1rem);
+            line-height: 1.5;
+            max-width: 600px;
+        }
+        /* Стили для Слайда 2 (CRYSTAL) */
+        
+        .slide-2 .content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+        }
+        
+        .slide-2 .content h1 {
+            color: rgb(244, 244, 244);
+            text-shadow: 0px 0px 50px #ffffff;
+            font-size: clamp(4rem, 12vw, 6rem);
+            font-weight: 300;
+            letter-spacing: 1.5em;
+            /* Широкий интервал между буквами */
+            line-height: 1;
+            text-align: center;
+            /* Центрируем текст по горизонтали */
+            width: 130%;
+            /* Чтобы text-align работал корректно */
+        }
+        /* Адаптивность */
+        
+        @media (max-width: 768px) {
+            .slide-1 .content {
+                margin-left: 5%;
+                text-align: center;
+                align-items: center;
+            }
+            .slide-2 .content h1 {
+                font-size: clamp(3rem, 10vw, 8rem);
+                letter-spacing: 0.8em;
+            }
+            .character-model {
+                /* Уменьшаем модель на мобильных устройствах, чтобы она не перекрывала текст */
+                height: 70%;
+                right: -10%;
+                /* Смещаем немного вправо, чтобы не мешала */
+            }
+        }
+        /* --- Шапка (Header) --- */
+        
+        .main-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            z-index: 100;
+            /* Плавный градиент для слияния с черным фоном */
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+        }
+        
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 7;
+            letter-spacing: 0.1em;
+            color: white;
+        }
+        /* --- Стили для позиционирования NAV --- */
+        
+        .main-header nav {
+            flex-grow: 0;
+            display: flex;
+            justify-content: flex-start;
+            /* Отступ, чтобы ссылки начинались примерно там же, где и текст контента (10% от края) */
+            margin-left: 8.4rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 1rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            transition: opacity 0.3s, color 0.3s;
+        }
+        
+        nav a:hover {
+            opacity: 1;
+            color: #ffffff;
+            /* Акцентный цвет, близкий к фиолетовому на фоне */
+        }
+        
+        @media (max-width: 640px) {
+            .main-header {
+                padding: 1rem 1.5rem;
+            }
+            /* На мобильных устройствах делаем навигацию компактнее */
+            .main-header nav {
+                margin-left: 2rem;
+            }
+            nav a {
+                margin: 0 3rem;
+            }
+        }
+        /* --- Анимации текста (Fade and Slide Up) --- */
+        
+        .animated-text {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+            transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+            /* Более естественное ускорение */
+        }
+        /* Класс, который JS будет добавлять для активации анимации */
+        
+        .animated-text.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="main-header">
+        <div class="logo">xqz</div>
+        <nav>
+            <!-- Ссылки ведут на ID секций, которые будут прокручиваться с помощью JS -->
+            <a href="#slide-1">HOME</a>
+            <a href="#slide-2">ABOUT</a>
+            <a href="#slide-2">SERVIES</a>
+            <a href="#slide-3">CONTACTS</a>
+        </nav>
+    </header>
+
+    <main class="slides-container">
+        <!-- Слайд 1: FUTURE -->
+        <section class="slide slide-1" id="slide-1">
+            <div class="figure-container">
+                <!-- Фон задан в CSS: background-image: url('1 слайд.jpg'); -->
+            </div>
+            <div class="content">
+                <h2 class="animated-text" data-animation-delay="0.3s">UNLOCKING THE</h2>
+                <h1 class="animated-text" data-animation-delay="0.5s">FUTURE</h1>
+                <p class="animated-text" data-animation-delay="0.7s">We are architects of the unseen, designing a world beyond the horizon of today. Embrace the evolution where technology merges with intuition to redefine reality itself.</p>
+            </div>
+
+            <!-- МЕСТО ДЛЯ PNG МОДЕЛИ 1 -->
+            <img class="character-model model-right" src="/future.png" alt="Модель персонажа Future">
+            <!-- ----------------------- -->
+
+        </section>
+
+        <!-- Слайд 2: CRYSTAL -->
+        <section class="slide slide-2" id="slide-2">
+            <div class="figure-container">
+                <!-- Фон задан в CSS: background-image: url('2 слайд.jpg'); -->
+            </div>
+            <div class="content">
+                <h1 class="animated-text" data-animation-delay="0.3s">CRYSTAL</h1>
+            </div>
+
+            <!-- МЕСТО ДЛЯ PNG МОДЕЛИ 2 -->
+            <img class="character-model model-center" src="crystal.png" alt="Модель персонажа Crystal">
+            <!-- ----------------------- -->
+
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const slidesContainer = document.querySelector('.slides-container');
+            let currentSlideIndex = 0;
+            let isScrolling = false;
+
+            // Увеличиваем длительность перехода до 1500 мс (1.5 секунды)
+            const SCROLL_DURATION = 2000;
+
+            // --- Логика Intersection Observer для запуска анимаций ---
+            const options = {
+                threshold: 0.3
+            };
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const slide = entry.target;
+                    const texts = slide.querySelectorAll('.animated-text');
+
+                    if (entry.isIntersecting) {
+                        texts.forEach(text => {
+                            const delay = text.getAttribute('data-animation-delay');
+                            if (delay) {
+                                text.style.transitionDelay = delay;
+                            }
+                            text.classList.add('is-visible');
+                        });
+                        slide.classList.add('slide-visible');
+
+                    } else {
+                        texts.forEach(text => {
+                            text.classList.remove('is-visible');
+                            text.style.transitionDelay = '0s';
+                        });
+                        slide.classList.remove('slide-visible');
+                    }
+                });
+            }, options);
+
+            slides.forEach(slide => {
+                observer.observe(slide);
+            });
+
+            // --- Кастомная логика последовательной прокрутки ---
+
+            // Функция перехода к определенному слайду
+            function goToSlide(index) {
+                if (index >= 0 && index < slides.length) {
+                    isScrolling = true;
+                    currentSlideIndex = index;
+
+                    // Используем scrollIntoView для плавного перехода
+                    slides[currentSlideIndex].scrollIntoView({
+                        behavior: 'smooth'
+                    });
+
+                    // Блокируем скролл на время анимации
+                    setTimeout(() => {
+                        isScrolling = false;
+                    }, SCROLL_DURATION);
+                }
+            }
+
+            // Обработка события колеса мыши для последовательного скролла
+            let lastScrollTime = 0;
+            slidesContainer.addEventListener('wheel', (event) => {
+                // Предотвращаем стандартное поведение скролла
+                event.preventDefault();
+
+                const timeNow = new Date().getTime();
+                const timeDiff = timeNow - lastScrollTime;
+
+                // Разрешаем прокрутку, только если она не выполняется сейчас 
+                // и прошло достаточно времени (SCROLL_DURATION * 0.7) с последнего скролла.
+                if (!isScrolling && timeDiff > SCROLL_DURATION * 0.7) {
+                    lastScrollTime = timeNow;
+
+                    // Скролл вниз (вперед)
+                    if (event.deltaY > 0) {
+                        if (currentSlideIndex < slides.length - 1) {
+                            goToSlide(currentSlideIndex + 1); // Строго следующий слайд
+                        }
+                    }
+                    // Скролл вверх (назад)
+                    else if (event.deltaY < 0) {
+                        if (currentSlideIndex > 0) {
+                            goToSlide(currentSlideIndex - 1); // Строго предыдущий слайд
+                        }
+                    }
+                }
+            }, {
+                passive: false
+            });
+
+            // Обработка кликов по навигационным ссылкам (тоже используем goToSlide)
+            const navLinks = document.querySelectorAll('.main-header nav a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+
+                    // Находим индекс целевого слайда
+                    for (let i = 0; i < slides.length; i++) {
+                        if (slides[i].id === targetId) {
+                            // При клике разрешаем прямой переход, но с плавной анимацией
+                            goToSlide(i);
+                            break;
+                        }
+                    }
+                });
+            });
+
+            // Устанавливаем текущий индекс для первого слайда при загрузке
+            if (slides[0]) {
+                currentSlideIndex = 0;
+            }
+        });
+    </script>
+</body>
+
+</html>
